@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Code Editor (Backend)</title>
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+
+  <style>
+    body {
+      text-align: center;
+      margin-top: 30px;
+      font-family: sans-serif;
+    }
+
+    #editor {
+      width: 100%;
+      height: 300px;
+      margin-top: 20px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 14px;
+      border: 1px solid #ccc;
+    }
+
+    #ans {
+      margin-top: 15px;
+      background: #f5f5f5;
+      padding: 10px;
+      min-height: 100px;
+      text-align: left;
+    }
+
+    select {
+      padding: 5px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Code Editor</h1>
+
+  <!-- Language selector -->
+  <select id="myselect">
+    <option value="70">Python</option>
+    <option value="53">C++</option>
+    <option value="62">Java</option>
+  </select>
+
+  <!-- Code editor -->
+  <textarea id="editor">print("Hello Backend 🚀")</textarea>
+   <textarea id="input" placeholder="Enter input here..." style="width:100%; height:100px; margin-top:10px;"></textarea>
+  <!-- Run button -->
+  <br>
+  <button class="btn btn-success mt-3" onclick="runCode()">Execute</button>
+
+  <!-- Output -->
+  <pre id="ans"></pre>
+
+  <script>
+    async function runCode() {
+      const code = document.getElementById("editor").value;
+      const input = document.getElementById("input").value;
+      const lang = document.getElementById("myselect").value;
+
+      let language = "python";
+      if (lang == "53") language = "cpp";
+      if (lang == "62") language = "java";
+
+      document.getElementById("ans").innerText = "Running... ⏳";
+
+      try {
+        const res = await fetch("http://localhost:5000/run", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ code, language, input })
+        });
+
+        const data = await res.json();
+        document.getElementById("ans").innerText = data.output;
+
+      } catch (err) {
+        document.getElementById("ans").innerText = "Backend not connected ❌";
+        console.log(err);
+      }
+    }
+  </script>
+
+</body>
+</html>
